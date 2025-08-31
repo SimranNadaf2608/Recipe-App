@@ -1,75 +1,16 @@
-import React, { useContext, useState } from "react";
+import React from "react";
 import {
   Box,
   Typography,
-  TextField,
-  Button,
   IconButton,
   Link,
   Grid,
 } from "@mui/material";
 import { Facebook, Pinterest, Instagram, Twitter } from "@mui/icons-material";
-import { EmailContext } from "../context/EmailContext"; // ✅
 
 const Footer = () => {
-  const { setEmail } = useContext(EmailContext); // ✅
-  const [inputEmail, setInputEmail] = useState("");
-
-  const handleSignup = () => {
-    if (inputEmail.trim()) {
-      setEmail(inputEmail);
-      setInputEmail(""); // clear field
-      alert("You've signed up! Check your profile."); // optional feedback
-    }
-  };
-
   return (
     <Box sx={{ backgroundColor: "#fff", mt: 8 }}>
-      {/* Signup Section */}
-      <Box textAlign="center" py={6} px={2}>
-        <Typography variant="h5" fontWeight="bold">
-          JOIN OUR SUPERFOOD! , BE WELL CULTURE.
-        </Typography>
-        <Typography variant="body1" color="text.secondary" mt={1}>
-          Stay up-to-date with our latest recipes, cooking tips, seasonal meal ideas, and exclusive culinary updates.
-        </Typography>
-
-        <Box
-          sx={{
-            mt: 3,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 2,
-          }}
-        >
-          <TextField
-            variant="outlined"
-            placeholder="Enter your email address"
-            size="small"
-            value={inputEmail}
-            onChange={(e) => setInputEmail(e.target.value)}
-            sx={{ minWidth: 300 }}
-          />
-          <Button
-            variant="contained"
-            onClick={handleSignup}
-            sx={{
-              backgroundColor: "#333",
-              color: "#fff",
-              px: 4,
-              py: 1,
-              "&:hover": {
-                backgroundColor: "#000",
-              },
-            }}
-          >
-            SIGN ME UP!
-          </Button>
-        </Box>
-      </Box>
-
       {/* Social & Links */}
       <Box sx={{ backgroundColor: "#2c2c2c", color: "#fff", py: 4, px: 2 }}>
         <Box textAlign="center" mb={2}>

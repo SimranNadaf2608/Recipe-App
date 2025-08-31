@@ -46,13 +46,13 @@ export default function Contact() {
           alignItems: "center",
           justifyContent: "center",
           textAlign: "center",
-          background: "linear-gradient(135deg, #f9f9f9, #e0f2f1)",
+          background: "linear-gradient(100deg, #f9f9f9, #e0f2f1)",
           px: 2,
         }}
       >
-        <Typography variant="h3" fontWeight="bold" color="#333">
+        {/* <Typography variant="h3" fontWeight="bold" color="#333">
           CONTACT&nbsp;US
-        </Typography>
+        </Typography> */}
         <Typography
           variant="body1"
           sx={{ mt: 2, maxWidth: 600, color: "#555" }}
@@ -60,44 +60,7 @@ export default function Contact() {
           Reach out for feedback, queries, suggestions, or collaboration ideas.
         </Typography>
       </Box>
-
-      {/* Info boxes */}
-      <Grid
-        container
-        spacing={3}
-        justifyContent="center"
-        sx={{ px: { xs: 2, md: 12 }, mt: -6, mb: 8 }}
-      >
-        {[
-          {
-            icon: <LocationOnIcon fontSize="large" sx={{ color: "#26a69a" }} />,
-            title: "Office Location",
-            text: "123 Recipe St, Flavor Town, USA",
-          },
-          {
-            icon: <AccessTimeIcon fontSize="large" sx={{ color: "#26a69a" }} />,
-            title: "Working Hours",
-            text: "Mon – Fri: 10 am – 6 pm",
-          },
-          {
-            icon: <EmailIcon fontSize="large" sx={{ color: "#26a69a" }} />,
-            title: "Communication",
-            text: "support@superfood.com",
-          },
-        ].map((info, idx) => (
-          <Grid item xs={12} md={4} key={idx}>
-            <Paper sx={{ p: 3, backgroundColor: "#ffffff", boxShadow: 2 }}>
-              {info.icon}
-              <Typography variant="h6" sx={{ mt: 1 }}>
-                {info.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {info.text}
-              </Typography>
-            </Paper>
-          </Grid>
-        ))}
-      </Grid>
+     
 
       {/* Form + text */}
       <Grid
