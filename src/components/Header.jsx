@@ -15,6 +15,7 @@ const navItems = [
   { label: "Home", path: "/" },
   { label: "Recipes", path: "/recipes" },
   { label: "About us", path: "/aboutus" },
+  { label: "Add recipe", path: "/add-recipe" },
 ];
 
 const Header = ({ onSearch }) => {

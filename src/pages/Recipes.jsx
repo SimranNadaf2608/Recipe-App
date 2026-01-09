@@ -17,8 +17,36 @@ const Recipes = () => {
 
   const fetchAllRecipes = async () => {
     try {
-      const res = await axios.get("https://dummyjson.com/recipes?limit=100");
-      setRecipes(res.data.recipes);
+      // 1️⃣ Fetch dummy recipes
+      const dummyRes = await axios.get(
+        "https://dummyjson.com/recipes?limit=100"
+      );
+
+      // 2️⃣ Fetch MongoDB recipes
+      const mongoRes = await axios.get(
+        "http://localhost:5000/recipes"
+      );
+
+      // 3️⃣ Normalize MongoDB recipes to match DummyJSON shape
+      const mongoRecipes = mongoRes.data.map((r) => ({
+        id: r._id, // normalize id
+        name: r.title,
+        image: r.image || "https://via.placeholder.com/400x300?text=Recipe",
+        rating: 4.5,
+        instructions: r.instructions || [],
+        cookTimeMinutes: r.cookTimeMinutes || 0,
+        servings: r.servings || 1,
+        caloriesPerServing: r.caloriesPerServing || 0,
+        source: "mongo", // optional (useful later)
+      }));
+
+      // 4️⃣ Combine both lists
+      const combinedRecipes = [
+        ...dummyRes.data.recipes,
+        ...mongoRecipes,
+      ];
+
+      setRecipes(combinedRecipes);
       setLoading(false);
     } catch (err) {
       console.error("Error fetching all recipes:", err);
@@ -31,9 +59,15 @@ const Recipes = () => {
   }, []);
 
   return (
-    <Box sx={{ backgroundColor: "#f5f5f5", minHeight: "100vh", px: 3, pt: 12, pb: 5 }}>
-      
-
+    <Box
+      sx={{
+        backgroundColor: "#f5f5f5",
+        minHeight: "100vh",
+        px: 3,
+        pt: 12,
+        pb: 5,
+      }}
+    >
       {loading ? (
         <Box display="flex" justifyContent="center" mt={9}>
           <CircularProgress />

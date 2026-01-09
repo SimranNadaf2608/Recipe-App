@@ -20,25 +20,56 @@ const RecipeDetail = () => {
   const [reviews, setReviews] = useState([]);
   const [showAllReviews, setShowAllReviews] = useState(false);
 
+  // 🔹 Fetch recipe (MongoDB first → DummyJSON fallback)
   const fetchRecipe = async () => {
     try {
-      const res = await axios.get(`https://dummyjson.com/recipes/${id}`);
-      setRecipe(res.data);
-    } catch (err) {
-      console.error("Error fetching recipe:", err);
+      // Try MongoDB
+      const mongoRes = await axios.get(
+        `http://localhost:5000/recipes/${id}`
+      );
+
+      setRecipe({
+        id: mongoRes.data._id,
+        name: mongoRes.data.title,
+        image:
+          mongoRes.data.image ||
+          "https://via.placeholder.com/800x400?text=Recipe",
+        cuisine: mongoRes.data.cuisine || "Homemade",
+        mealType: mongoRes.data.mealType || [],
+        cookTimeMinutes: mongoRes.data.cookTimeMinutes || 0,
+        caloriesPerServing: mongoRes.data.caloriesPerServing || 0,
+        servings: mongoRes.data.servings || 1,
+        ingredients: mongoRes.data.ingredients || [],
+        instructions: mongoRes.data.instructions || [],
+        rating: 4.5,
+        reviewCount: 10,
+        tags: ["User Added"],
+        source: "mongo",
+      });
+    } catch (mongoError) {
+      try {
+        // Fallback to DummyJSON
+        const dummyRes = await axios.get(
+          `https://dummyjson.com/recipes/${id}`
+        );
+        setRecipe(dummyRes.data);
+      } catch (dummyError) {
+        console.error("Recipe not found");
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // 🔹 Dummy reviews (same for both)
   const fetchReviews = async () => {
     try {
       const res = await axios.get("https://dummyjson.com/comments?limit=10");
       const transformed = res.data.comments.map((c) => ({
         name: c.user.username,
         comment: c.body,
-        date: "June 2025", // Replace with dynamic date if needed
-        rating: Math.floor(Math.random() * 3) + 3, // Random 3-5 stars
+        date: "June 2025",
+        rating: Math.floor(Math.random() * 3) + 3,
       }));
       setReviews(transformed);
     } catch (err) {
@@ -63,7 +94,7 @@ const RecipeDetail = () => {
     return (
       <Box textAlign="center" mt={4}>
         <Typography variant="h6" color="error">
-          Recipe not found.
+          Recipe not found
         </Typography>
       </Box>
     );
@@ -94,26 +125,16 @@ const RecipeDetail = () => {
 
       <Grid container spacing={2} mt={3}>
         <Grid item xs={12} sm={4}>
-          <Typography variant="subtitle1" fontWeight="bold">
-            ⏱ Cook Time
-          </Typography>
-          <Typography variant="body1">
-            {recipe.cookTimeMinutes} minutes
-          </Typography>
+          <Typography fontWeight="bold">⏱ Cook Time</Typography>
+          <Typography>{recipe.cookTimeMinutes} minutes</Typography>
         </Grid>
         <Grid item xs={12} sm={4}>
-          <Typography variant="subtitle1" fontWeight="bold">
-            🔥 Calories/Serving
-          </Typography>
-          <Typography variant="body1">
-            {recipe.caloriesPerServing} kcal
-          </Typography>
+          <Typography fontWeight="bold">🔥 Calories / Serving</Typography>
+          <Typography>{recipe.caloriesPerServing} kcal</Typography>
         </Grid>
         <Grid item xs={12} sm={4}>
-          <Typography variant="subtitle1" fontWeight="bold">
-            👨‍🍳 Servings
-          </Typography>
-          <Typography variant="body1">{recipe.servings}</Typography>
+          <Typography fontWeight="bold">👨‍🍳 Servings</Typography>
+          <Typography>{recipe.servings}</Typography>
         </Grid>
       </Grid>
 
@@ -131,107 +152,33 @@ const RecipeDetail = () => {
       <Typography variant="h5" gutterBottom>
         📋 Instructions
       </Typography>
-      <ol style={{ paddingLeft: "1.2rem" }}>
+      <ol>
         {recipe.instructions.map((step, i) => (
           <li key={i}>
-            <Typography variant="body1" mt={1}>
-              {step}
-            </Typography>
+            <Typography mt={1}>{step}</Typography>
           </li>
         ))}
       </ol>
 
       <Divider sx={{ my: 4 }} />
 
-      {/* Reviews */}
       <Typography variant="h4" gutterBottom>
         Reviews
       </Typography>
 
-      <Typography variant="h5" gutterBottom>
-        Audience Rating Summary
-      </Typography>
+      {reviewsToShow.map((review, index) => (
+        <Paper key={index} sx={{ p: 2, my: 2 }}>
+          <Typography fontWeight="bold">{review.name}</Typography>
+          <Rating value={review.rating} readOnly size="small" />
+          <Typography mt={1}>{review.comment}</Typography>
+        </Paper>
+      ))}
 
-      <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={9}>
-          {[5, 4, 3, 2, 1].map((star) => {
-            const count = reviews.filter((r) => r.rating === star).length;
-            const percent = (count / reviews.length) * 100;
-            return (
-              <Box key={star} display="flex" alignItems="center" mb={1}>
-                <Typography sx={{ width: 20 }}>{star}</Typography>
-                <Box
-                  sx={{
-                    width: "180px",
-                    height: 10,
-                    backgroundColor: "#ddd",
-                    borderRadius: 4,
-                    mx: 1,
-                    position: "relative",
-                    overflow: "hidden",
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: `${percent}%`,
-                      height: "100%",
-                      backgroundColor: "#fbc02d",
-                    }}
-                  />
-                </Box>
-              </Box>
-            );
-          })}
-        </Grid>
-
-        <Grid item xs={12} sm={3} textAlign="center">
-          <Typography variant="h3" fontWeight="bold">
-            {recipe.rating.toFixed(1)}
-          </Typography>
-          <Rating value={recipe.rating} precision={0.1} readOnly />
-          <Typography variant="body2" color="text.secondary">
-            {recipe.reviewCount} ratings
-          </Typography>
-        </Grid>
-      </Grid>
-
-      {/* Real Review List */}
-      <Box mt={4}>
-        <Typography variant="h5" gutterBottom>
-          What people are saying
-        </Typography>
-
-        {reviewsToShow.map((review, index) => (
-          <Paper
-            key={index}
-            sx={{
-              p: 2,
-              my: 2,
-              borderRadius: 2,
-              backgroundColor: "#f9f9f9",
-            }}
-          >
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography fontWeight="bold">{review.name}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {review.date}
-              </Typography>
-            </Box>
-            <Rating value={review.rating} readOnly size="small" />
-            <Typography mt={1}>{review.comment}</Typography>
-          </Paper>
-        ))}
-
-        {!showAllReviews && reviews.length > 3 && (
-          <Button
-            variant="outlined"
-            onClick={() => setShowAllReviews(true)}
-            sx={{ mt: 2 }}
-          >
-            Load More Reviews
-          </Button>
-        )}
-      </Box>
+      {!showAllReviews && reviews.length > 3 && (
+        <Button onClick={() => setShowAllReviews(true)}>
+          Load More Reviews
+        </Button>
+      )}
 
       <Typography variant="body2" color="text.secondary" mt={4}>
         Tags: {recipe.tags?.join(", ")}
